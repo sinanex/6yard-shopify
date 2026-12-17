@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-6YARD STORE — MongoDB / API to Shopify Products CSV Exporter
+6YARD FOOTBALL KITS — MongoDB / API to Shopify Products CSV Exporter
 Exports all 95 live products into official Shopify Product Import CSV format
 and generates a 301 Redirects mapping file.
 """

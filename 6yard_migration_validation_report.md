@@ -1,4 +1,4 @@
-# 6YARD STORE — Product Data Migration & Validation Report
+# 6YARD FOOTBALL KITS — Product Data Migration & Validation Report
 
 - **Source Dataset**: Live 6YARD Production Catalog (Read-Only API)
 - **Total Unique Products Exported**: 95

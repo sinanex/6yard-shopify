@@ -9,22 +9,50 @@
 
     {%- if settings.favicon != blank -%}
       <link rel="icon" type="image/png" href="{{ settings.favicon | image_url: width: 32, height: 32 }}">
+      <link rel="icon" type="image/png" sizes="192x192" href="{{ settings.favicon | image_url: width: 192, height: 192 }}">
+      <link rel="apple-touch-icon" href="{{ settings.favicon | image_url: width: 180, height: 180 }}">
+    {%- else -%}
+      <link rel="icon" type="image/png" href="{{ 'favicon.png' | asset_url }}">
+      <link rel="apple-touch-icon" href="{{ 'favicon.png' | asset_url }}">
     {%- endif -%}
 
     {%- unless settings.type_header_font.system? and settings.type_body_font.system? -%}
       <link rel="preconnect" href="https://fonts.shopifycdn.com" crossorigin>
     {%- endunless -%}
 
+    {%- liquid
+      assign site_title = page_title
+      if template.name == 'index'
+        if page_title == blank or page_title == shop.name or page_title contains '6yardjersey'
+          assign site_title = '6YARD FOOTBALL KITS | Best Football Jersey Store in Kerala, India'
+        endif
+      endif
+
+      assign site_description = page_description
+      if site_description == blank
+        if template.name == 'index'
+          assign site_description = 'Discover premium football kits, customized jerseys, training tees, and sports accessories at 6YARD FOOTBALL KITS. Your ultimate soccer jersey shop in Kerala, India, with complete delivery across India.'
+        else
+          assign site_description = 'Shop authentic football jerseys online at 6YARD. Explore club jerseys, national team jerseys, football kits, goalkeeper jerseys, retro jerseys and sports accessories. Your premium online football store with complete delivery across India.'
+        endif
+      endif
+    -%}
+
     <title>
-      {{ page_title }}
-      {%- if current_tags %} &ndash; tagged "{{ current_tags | join: ', ' }}"{% endif -%}
-      {%- if current_page != 1 %} &ndash; Page {{ current_page }}{% endif -%}
-      {%- unless page_title contains shop.name %} &ndash; {{ shop.name }}{% endunless -%}
+      {%- if template.name == 'index' and site_title contains '6YARD FOOTBALL KITS' -%}
+        {{ site_title }}
+      {%- else -%}
+        {{ page_title }}
+        {%- if current_tags %} &ndash; tagged "{{ current_tags | join: ', ' }}"{% endif -%}
+        {%- if current_page != 1 %} &ndash; Page {{ current_page }}{% endif -%}
+        {%- unless page_title contains shop.name %} &ndash; {{ shop.name }}{% endunless -%}
+      {%- endif -%}
     </title>
 
-    {% if page_description %}
-      <meta name="description" content="{{ page_description | escape }}">
-    {% endif %}
+    <meta name="description" content="{{ site_description | escape }}">
+    <meta name="keywords" content="football jerseys India, buy football jersey online, club jerseys, national team jerseys, football kits, retro football jerseys, sports accessories, online football store India, football jersey online shopping, 6YARD, jersey store in kerala, football jersey shop india, sports wear india, kerala football jersey store, customized jersey india, soccer shop kerala, 6YARD FOOTBALL KITS">
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+    <meta name="googlebot" content="index, follow, max-video-preview:-1, max-image-preview:large, max-snippet:-1">
 
     {% render 'meta-tags' %}
     {% render 'meta-pixel' %}

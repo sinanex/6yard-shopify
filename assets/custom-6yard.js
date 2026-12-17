@@ -1,5 +1,5 @@
 /**
- * 6YARD STORE — Interactive Component Behaviors
+ * 6YARD FOOTBALL KITS — Interactive Component Behaviors
  * - 3D Coverflow Layered Carousel
  * - Dynamic Delivery Countdown
  * - Size Guide Modal Toggle
@@ -9,7 +9,11 @@ document.addEventListener('DOMContentLoaded', () => {
   initCoverflow();
   initDeliveryTimeline();
   initSizeGuideModal();
-  initCategoryMenuLink();
+});
+
+document.addEventListener('shopify:section:load', () => {
+  initDeliveryTimeline();
+  initCoverflow();
 });
 
 /* ==========================================================================
@@ -75,9 +79,15 @@ function initCoverflow() {
   if (nextBtn) nextBtn.addEventListener('click', () => { nextSlide(); startAutoplay(); });
   if (prevBtn) prevBtn.addEventListener('click', () => { prevSlide(); startAutoplay(); });
 
+  let isSwiping = false;
+
   // Slide direct click navigation
   slides.forEach((slide, idx) => {
     slide.addEventListener('click', (e) => {
+      if (isSwiping) {
+        e.preventDefault();
+        return;
+      }
       if (slide.classList.contains('prev')) {
         e.preventDefault();
         prevSlide();
@@ -97,6 +107,13 @@ function initCoverflow() {
   // Touch Swipe
   container.addEventListener('touchstart', (e) => {
     touchStartX = e.touches[0].clientX;
+    isSwiping = false;
+  }, { passive: true });
+
+  container.addEventListener('touchmove', (e) => {
+    if (touchStartX !== null && Math.abs(e.touches[0].clientX - touchStartX) > 10) {
+      isSwiping = true;
+    }
   }, { passive: true });
 
   container.addEventListener('touchend', (e) => {
@@ -107,6 +124,9 @@ function initCoverflow() {
       else prevSlide();
       startAutoplay();
     }
+    setTimeout(() => {
+      isSwiping = false;
+    }, 100);
     touchStartX = null;
   });
 
@@ -115,57 +135,65 @@ function initCoverflow() {
 }
 
 /* ==========================================================================
-   2. DYNAMIC DELIVERY TIMELINE
+   2. DYNAMIC DELIVERY TIMELINE (PDP)
    ========================================================================== */
 function initDeliveryTimeline() {
-  const dtBox = document.querySelector('.delivery-timeline-box');
-  if (!dtBox) return;
+  const dtBoxes = document.querySelectorAll('.delivery-timeline-box');
+  if (!dtBoxes.length) return;
 
-  const countdownEl = dtBox.querySelector('.dt-countdown-time');
-  const dateRangeEl = dtBox.querySelector('.dt-delivery-range');
-  const d1El = dtBox.querySelector('.dt-date-delivered-start');
-  const d2El = dtBox.querySelector('.dt-date-delivered-end');
-  const processEl = dtBox.querySelector('.dt-date-processing');
+  dtBoxes.forEach((dtBox) => {
+    const countdownEl = dtBox.querySelector('.dt-countdown-time');
+    const dateRangeEl = dtBox.querySelector('.dt-delivery-range');
+    const deliveredEl = dtBox.querySelector('.dt-date-delivered') || dtBox.querySelector('.dt-date-delivered-start');
+    const dispatchEl = dtBox.querySelector('.dt-date-dispatched') || dtBox.querySelector('.dt-date-processing');
 
-  const minProcessing = parseInt(dtBox.dataset.minProcessing || '2', 10);
-  const maxProcessing = parseInt(dtBox.dataset.maxProcessing || '4', 10);
-  const minDelivery = parseInt(dtBox.dataset.minDelivery || '5', 10);
-  const maxDelivery = parseInt(dtBox.dataset.maxDelivery || '7', 10);
+    const minDays = parseInt(dtBox.dataset.minDeliveryDays || dtBox.dataset.minDelivery || '3', 10);
+    const maxDays = parseInt(dtBox.dataset.maxDeliveryDays || dtBox.dataset.maxDelivery || '12', 10);
+    const dispatchDays = parseInt(dtBox.dataset.dispatchDays || dtBox.dataset.minProcessing || '2', 10);
 
-  function calculateDates() {
-    const now = new Date();
-    const endOfDay = new Date(now);
-    endOfDay.setHours(23, 59, 59, 999);
-    const diffMs = endOfDay.getTime() - now.getTime();
-    const hrs = Math.floor(diffMs / (1000 * 60 * 60));
-    const mins = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
+    function calculateDates() {
+      const now = new Date();
+      const endOfDay = new Date(now);
+      endOfDay.setHours(23, 59, 59, 999);
+      const diffMs = Math.max(0, endOfDay.getTime() - now.getTime());
+      const hrs = Math.floor(diffMs / (1000 * 60 * 60));
+      const mins = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
 
-    if (countdownEl) {
-      countdownEl.textContent = `${hrs} h ${mins} min`;
+      if (countdownEl) {
+        countdownEl.textContent = `${hrs}h ${mins}m`;
+      }
+
+      const dispatchD = new Date(now);
+      dispatchD.setDate(dispatchD.getDate() + dispatchDays);
+
+      const fromD = new Date(now);
+      fromD.setDate(fromD.getDate() + minDays);
+
+      const toD = new Date(now);
+      toD.setDate(toD.getDate() + maxDays);
+
+      const formatHeader = (d) => d.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' });
+      const formatShort = (d) => d.toLocaleDateString('en-IN', { month: 'short', day: 'numeric' });
+
+      if (dateRangeEl) {
+        dateRangeEl.textContent = `${formatHeader(fromD)} – ${formatHeader(toD)}`;
+      }
+      if (dispatchEl) {
+        dispatchEl.textContent = formatShort(dispatchD);
+      }
+      if (deliveredEl) {
+        if (fromD.getMonth() === toD.getMonth()) {
+          deliveredEl.textContent = `${formatShort(fromD)} - ${toD.getDate()}`;
+        } else {
+          deliveredEl.textContent = `${formatShort(fromD)} - ${formatShort(toD)}`;
+        }
+      }
     }
 
-    const processMinD = new Date(); processMinD.setDate(processMinD.getDate() + minProcessing);
-    const processMaxD = new Date(); processMaxD.setDate(processMaxD.getDate() + maxProcessing);
-
-    const d1 = new Date(); d1.setDate(d1.getDate() + minProcessing + minDelivery);
-    const d2 = new Date(); d2.setDate(d2.getDate() + maxProcessing + maxDelivery);
-
-    const formatFull = (d) => d.toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' });
-    const formatShort = (d) => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-
-    if (dateRangeEl) {
-      dateRangeEl.textContent = `${formatFull(d1)} - ${formatFull(d2)}`;
-    }
-    if (processEl) {
-      processEl.textContent = `${formatShort(processMinD)} - ${formatShort(processMaxD).split(' ')[1]}`;
-    }
-    if (d1El && d2El) {
-      d1El.textContent = `${formatShort(d1)} - ${formatShort(d2).split(' ')[1]}`;
-    }
-  }
-
-  calculateDates();
-  setInterval(calculateDates, 60000);
+    calculateDates();
+    if (dtBox._dtInterval) clearInterval(dtBox._dtInterval);
+    dtBox._dtInterval = setInterval(calculateDates, 30000);
+  });
 }
 
 /* ==========================================================================
@@ -202,75 +230,4 @@ function initSizeGuideModal() {
       closeModal();
     }
   });
-}
-
-/* ==========================================================================
-   4. CATEGORY MENU LINK & DRAWER SMOOTH SCROLL
-   ========================================================================== */
-function initCategoryMenuLink() {
-  function scrollToCategory(e) {
-    const isHomePage = window.location.pathname === '/' || window.location.pathname === '';
-    const catSec = document.getElementById('category-section') || document.querySelector('.coverflow-section');
-
-    if (isHomePage && catSec) {
-      if (e) e.preventDefault();
-
-      // 1. Close Menu Drawer if open
-      const drawerDetails = document.getElementById('Details-menu-drawer-container');
-      if (drawerDetails) {
-        drawerDetails.removeAttribute('open');
-        drawerDetails.classList.remove('menu-opening');
-      }
-
-      const header = document.querySelector('.section-header');
-      if (header) {
-        header.classList.remove('menu-open');
-      }
-
-      document.body.classList.remove(
-        'overflow-hidden-desktop',
-        'overflow-hidden-tablet',
-        'overflow-hidden-mobile'
-      );
-
-      // 2. Smoothly scroll with sticky header compensation
-      const headerEl = document.querySelector('.section-header') || document.querySelector('sticky-header');
-      const headerH = headerEl ? headerEl.offsetHeight : 70;
-      const targetY = catSec.getBoundingClientRect().top + window.pageYOffset - (headerH + 15);
-
-      window.scrollTo({
-        top: Math.max(0, targetY),
-        behavior: 'smooth'
-      });
-
-      if (history.pushState) {
-        history.pushState(null, null, '#category-section');
-      }
-    }
-  }
-
-  // Intercept category links in drawer and header
-  const categoryLinks = document.querySelectorAll(
-    '[data-target-category="true"], .menu-drawer__menu a[href*="#category-section"], .header__inline-menu a[href*="#category-section"]'
-  );
-
-  categoryLinks.forEach((link) => {
-    link.addEventListener('click', scrollToCategory);
-  });
-
-  // Handle direct navigation with #category-section hash
-  if (window.location.hash === '#category-section') {
-    setTimeout(() => {
-      const catSec = document.getElementById('category-section') || document.querySelector('.coverflow-section');
-      if (catSec) {
-        const headerEl = document.querySelector('.section-header') || document.querySelector('sticky-header');
-        const headerH = headerEl ? headerEl.offsetHeight : 70;
-        const targetY = catSec.getBoundingClientRect().top + window.pageYOffset - (headerH + 15);
-        window.scrollTo({
-          top: Math.max(0, targetY),
-          behavior: 'smooth'
-        });
-      }
-    }, 250);
-  }
 }

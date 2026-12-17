@@ -1,13 +1,131 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "sections": {
     "main": {
       "type": "main-list-collections",
+      "blocks": {
+        "collection_item_XNhFce": {
+          "type": "collection_item",
+          "settings": {
+            "collection": "round-neck",
+            "title": "",
+            "custom_image": "shopify://shop_images/33a769b7-8c37-44e0-b7b9-d8a26f03b112.jpg",
+            "grid_image": "shopify://shop_images/ee8c9ff4-0a61-436a-964f-534d791c9644.jpg",
+            "custom_link": ""
+          }
+        },
+        "collection_item_zr9H4c": {
+          "type": "collection_item",
+          "settings": {
+            "collection": "fifa",
+            "title": "WORLD CUP 2026",
+            "custom_image": "shopify://shop_images/a1c4a646-d696-4c69-9ae6-2040dc37ebe7.jpg",
+            "grid_image": "shopify://shop_images/a1c4a646-d696-4c69-9ae6-2040dc37ebe7.jpg",
+            "custom_link": ""
+          }
+        },
+        "col_1": {
+          "type": "collection_item",
+          "settings": {
+            "collection": "all-collection",
+            "title": "",
+            "custom_image": "shopify://shop_images/291497.png",
+            "grid_image": "shopify://shop_images/995ddbd2-9b17-4667-86b9-812e58a1c997.jpg",
+            "custom_link": ""
+          }
+        },
+        "col_2": {
+          "type": "collection_item",
+          "settings": {
+            "collection": "full-sleev",
+            "title": "FULL SLEEVE JERSEYS",
+            "custom_image": "shopify://shop_images/ba298a91-d8ac-4880-ba23-50d1612038e5.jpg",
+            "grid_image": "shopify://shop_images/WhatsApp_Image_2026-10-28_at_6.21.01_PM.jpg",
+            "custom_link": ""
+          }
+        },
+        "col_3": {
+          "type": "collection_item",
+          "settings": {
+            "collection": "collor",
+            "title": "COLLAR",
+            "custom_image": "shopify://shop_images/291612.png",
+            "grid_image": "shopify://shop_images/0718e309-4057-4d87-b190-5fba7626f816.jpg",
+            "custom_link": ""
+          }
+        },
+        "col_4": {
+          "type": "collection_item",
+          "settings": {
+            "collection": "embroidery",
+            "title": "EMBROIDERY EDITION",
+            "custom_image": "shopify://shop_images/21f3a1a3-3121-46a9-b4f1-07aa8f098607.jpg",
+            "grid_image": "shopify://shop_images/21f3a1a3-3121-46a9-b4f1-07aa8f098607.jpg",
+            "custom_link": ""
+          }
+        },
+        "col_5": {
+          "type": "collection_item",
+          "settings": {
+            "collection": "ipl-jersey",
+            "title": "IPL CRICKET KITS",
+            "custom_image": "shopify://shop_images/6b75f7a2-4935-437b-85ee-4202a9e2b3d7.jpg",
+            "grid_image": "shopify://shop_images/6b75f7a2-4935-437b-85ee-4202a9e2b3d7.jpg",
+            "custom_link": ""
+          }
+        },
+        "col_6": {
+          "type": "collection_item",
+          "settings": {
+            "collection": "polo-club-t-shirts",
+            "title": "POLO CLUB T-SHIRTS",
+            "custom_image": "shopify://shop_images/POLO_20261107_093958_0000.png",
+            "grid_image": "shopify://shop_images/a80c0549-f5f2-4a32-97c8-633218c57acc.jpg",
+            "custom_link": ""
+          }
+        },
+        "col_7": {
+          "type": "collection_item",
+          "settings": {
+            "collection": "all-collection-1",
+            "title": "ALL COLLECTIONS",
+            "custom_image": "shopify://shop_images/ALL_COLLECTION_20261107_091843_0000.png",
+            "grid_image": "shopify://shop_images/631adb07-090a-47f3-b1b6-a6698a45c807.jpg",
+            "custom_link": ""
+          }
+        }
+      },
+      "block_order": [
+        "collection_item_XNhFce",
+        "collection_item_zr9H4c",
+        "col_1",
+        "col_2",
+        "col_3",
+        "col_4",
+        "col_5",
+        "col_6",
+        "col_7"
+      ],
       "settings": {
-        "title": "Collections",
-        "sort": "alphabetical",
-        "image_ratio": "square",
-        "columns_desktop": 3,
-        "columns_mobile": "2"
+        "title": "ALL COLLECTIONS",
+        "subheading": "Explore official kits by category, club and national teams",
+        "grid_columns_desktop": "4",
+        "grid_card_height_mode": "custom",
+        "grid_card_custom_height": 750,
+        "grid_card_custom_height_mobile": 300,
+        "grid_card_ratio": "2/3",
+        "grid_image_fit": "cover",
+        "grid_card_radius": 0,
+        "padding_top": 36,
+        "padding_bottom": 56
       }
     }
   },

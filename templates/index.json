@@ -15,22 +15,22 @@
         "slide_wmmM4X": {
           "type": "slide",
           "settings": {
-            "image": "shopify://shop_images/5a58f760-7fef-49f2-91fd-c861da6b8059.jpg",
+            "image": "shopify://shop_images/2dff2d82-6f22-4973-a6db-00e749e9483e.jpg",
             "video_url": "",
-            "heading": "TEST BANNER",
-            "subheading": "Authentic fan & player edition jerseys with pan-India Speed Post delivery.",
-            "button_label": "EXPLORE ALL KITS",
+            "heading": "",
+            "subheading": "",
+            "button_label": "",
             "button_link": ""
           }
         },
         "slide_1": {
           "type": "slide",
+          "disabled": true,
           "settings": {
-            "image": "shopify://shop_images/cc1de412-51d4-4903-8666-bfe397352fbd.jpg",
             "video_url": "",
-            "heading": "PREMIUM FOOTBALL KITS",
-            "subheading": "Authentic fan & player edition jerseys with pan-India Speed Post delivery.",
-            "button_label": "EXPLORE ALL KITS",
+            "heading": "",
+            "subheading": "",
+            "button_label": "",
             "button_link": "shopify://collections/all"
           }
         }
@@ -87,32 +87,74 @@
     "collections_coverflow": {
       "type": "collections-coverflow",
       "blocks": {
+        "collection_item_bmGDb8": {
+          "type": "collection_item",
+          "settings": {
+            "collection": "season-end-offer",
+            "title": "SEASON END OFFER 🛍️",
+            "custom_image": "shopify://shop_images/084f25fc-68ab-4ac1-9e4b-5919cc1b9c75.jpg",
+            "grid_image": "shopify://shop_images/084f25fc-68ab-4ac1-9e4b-5919cc1b9c75.jpg",
+            "custom_link": "",
+            "show_in_carousel": true,
+            "show_in_grid": true
+          }
+        },
+        "col_7": {
+          "type": "collection_item",
+          "settings": {
+            "collection": "all-collection-1",
+            "title": "ALL COLLECTIONS",
+            "custom_image": "shopify://shop_images/ALL_COLLECTION_20261107_091843_0000.png",
+            "grid_image": "shopify://shop_images/631adb07-090a-47f3-b1b6-a6698a45c807.jpg",
+            "custom_link": "",
+            "show_in_carousel": true,
+            "show_in_grid": true
+          }
+        },
+        "collection_item_mxWEFp": {
+          "type": "collection_item",
+          "settings": {
+            "collection": "",
+            "title": "",
+            "custom_link": "",
+            "show_in_carousel": true,
+            "show_in_grid": true
+          }
+        },
         "collection_item_XNhFce": {
           "type": "collection_item",
           "settings": {
             "collection": "round-neck",
-            "title": "ROUND NECK"
-          }
-        },
-        "collection_item_tm8a9N": {
-          "type": "collection_item",
-          "settings": {
-            "collection": "ipl-jersey",
-            "title": "IPL JERSEY"
+            "title": "",
+            "custom_image": "shopify://shop_images/33a769b7-8c37-44e0-b7b9-d8a26f03b112.jpg",
+            "grid_image": "shopify://shop_images/ee8c9ff4-0a61-436a-964f-534d791c9644.jpg",
+            "custom_link": "",
+            "show_in_carousel": true,
+            "show_in_grid": true
           }
         },
         "collection_item_zr9H4c": {
           "type": "collection_item",
           "settings": {
             "collection": "fifa",
-            "title": "WORLD CUP 2026"
+            "title": "WORLD CUP 2026",
+            "custom_image": "shopify://shop_images/a1c4a646-d696-4c69-9ae6-2040dc37ebe7.jpg",
+            "grid_image": "shopify://shop_images/a1c4a646-d696-4c69-9ae6-2040dc37ebe7.jpg",
+            "custom_link": "",
+            "show_in_carousel": true,
+            "show_in_grid": true
           }
         },
         "col_1": {
           "type": "collection_item",
           "settings": {
             "collection": "all-collection",
-            "title": "FIVE SLEEVE SPECIALS"
+            "title": "",
+            "custom_image": "shopify://shop_images/291497.png",
+            "grid_image": "shopify://shop_images/995ddbd2-9b17-4667-86b9-812e58a1c997.jpg",
+            "custom_link": "",
+            "show_in_carousel": true,
+            "show_in_grid": true
           }
         },
         "col_2": {
@@ -120,65 +162,106 @@
           "settings": {
             "collection": "full-sleev",
             "title": "FULL SLEEVE JERSEYS",
-            "custom_image": "shopify://shop_images/WhatsApp_Image_2026-10-28_at_6.21.01_PM.jpg"
+            "custom_image": "shopify://shop_images/ba298a91-d8ac-4880-ba23-50d1612038e5.jpg",
+            "grid_image": "shopify://shop_images/WhatsApp_Image_2026-10-28_at_6.21.01_PM.jpg",
+            "custom_link": "",
+            "show_in_carousel": true,
+            "show_in_grid": true
+          }
+        },
+        "collection_item_TgNYq9": {
+          "type": "collection_item",
+          "settings": {
+            "collection": "",
+            "title": "",
+            "custom_link": "",
+            "show_in_carousel": true,
+            "show_in_grid": true
           }
         },
         "col_3": {
           "type": "collection_item",
           "settings": {
             "collection": "collor",
-            "title": "COLLAR RETRO & MODERN"
+            "title": "COLLAR",
+            "custom_image": "shopify://shop_images/291612.png",
+            "grid_image": "shopify://shop_images/0718e309-4057-4d87-b190-5fba7626f816.jpg",
+            "custom_link": "",
+            "show_in_carousel": true,
+            "show_in_grid": true
           }
         },
         "col_4": {
           "type": "collection_item",
           "settings": {
             "collection": "embroidery",
-            "title": "EMBROIDERY EDITION"
+            "title": "EMBROIDERY EDITION",
+            "custom_image": "shopify://shop_images/21f3a1a3-3121-46a9-b4f1-07aa8f098607.jpg",
+            "grid_image": "shopify://shop_images/21f3a1a3-3121-46a9-b4f1-07aa8f098607.jpg",
+            "custom_link": "",
+            "show_in_carousel": true,
+            "show_in_grid": true
           }
         },
         "col_5": {
           "type": "collection_item",
           "settings": {
             "collection": "ipl-jersey",
-            "title": "IPL CRICKET KITS"
+            "title": "IPL CRICKET KITS",
+            "custom_image": "shopify://shop_images/6b75f7a2-4935-437b-85ee-4202a9e2b3d7.jpg",
+            "grid_image": "shopify://shop_images/6b75f7a2-4935-437b-85ee-4202a9e2b3d7.jpg",
+            "custom_link": "",
+            "show_in_carousel": true,
+            "show_in_grid": true
           }
         },
         "col_6": {
           "type": "collection_item",
           "settings": {
             "collection": "polo-club-t-shirts",
-            "title": "POLO CLUB T-SHIRTS"
-          }
-        },
-        "col_7": {
-          "type": "collection_item",
-          "settings": {
-            "collection": "all-collection-1",
-            "title": "ALL COLLECTIONS"
+            "title": "POLO CLUB T-SHIRTS",
+            "custom_image": "shopify://shop_images/POLO_20261107_093958_0000.png",
+            "grid_image": "shopify://shop_images/a80c0549-f5f2-4a32-97c8-633218c57acc.jpg",
+            "custom_link": "",
+            "show_in_carousel": true,
+            "show_in_grid": true
           }
         }
       },
       "block_order": [
+        "collection_item_bmGDb8",
+        "col_7",
+        "collection_item_mxWEFp",
         "collection_item_XNhFce",
-        "collection_item_tm8a9N",
         "collection_item_zr9H4c",
         "col_1",
         "col_2",
+        "collection_item_TgNYq9",
         "col_3",
         "col_4",
         "col_5",
-        "col_6",
-        "col_7"
+        "col_6"
       ],
       "settings": {
         "heading": "FEATURED COLLECTIONS",
         "subheading": "Explore official kits by category, club and national teams",
         "layout_type": "both",
         "show_grid_below": true,
+        "show_carousel_text": false,
+        "carousel_desktop_height": 590,
+        "carousel_mobile_height": 400,
+        "grid_heading": "",
+        "grid_subheading": "",
         "grid_columns_desktop": "4",
-        "grid_card_ratio": "4/5",
-        "grid_items_limit": 12
+        "grid_card_height_mode": "custom",
+        "grid_card_custom_height": 750,
+        "grid_card_custom_height_mobile": 300,
+        "grid_card_ratio": "2/3",
+        "grid_image_fit": "cover",
+        "grid_card_radius": 0,
+        "grid_items_limit": 24,
+        "padding_top": 40,
+        "padding_bottom": 48
       }
     },
     "new_drops": {
@@ -187,7 +270,7 @@
         "subtitle": "Latest arrivals & newly released football kits.",
         "collection": "",
         "sort_order": "newest",
-        "products_to_show": 12,
+        "products_to_show": 6,
         "enable_horizontal_scroll": true,
         "show_arrows": true,
         "show_progress": true,
@@ -198,20 +281,20 @@
     "reviews_showcase": {
       "type": "reviews-showcase",
       "blocks": {
-        "review_xiQ4Ra": {
+        "review_aeQnPr": {
           "type": "review",
           "settings": {
-            "customer_name": "Sharath",
-            "team": "BAYERN",
-            "product_name": "Bayern Munich Away Kit",
+            "customer_name": "",
+            "team": "",
+            "product_name": "",
             "rating": 5,
             "date": "Oct 2026",
             "image_url": "",
-            "image": "shopify://shop_images/person-stands-on-rocks-poking-out-of-the-ocean-shoreline.jpg",
-            "text": "test review"
+            "image": "shopify://shop_images/1ce0d24b-b630-47b8-8fe9-7d9bc014db7f.jpg",
+            "text": ""
           }
         },
-        "review_ncD46W": {
+        "review_PzKVzD": {
           "type": "review",
           "settings": {
             "customer_name": "Sharath",
@@ -309,8 +392,8 @@
         }
       },
       "block_order": [
-        "review_xiQ4Ra",
-        "review_ncD46W",
+        "review_aeQnPr",
+        "review_PzKVzD",
         "review_1",
         "review_2",
         "review_3",

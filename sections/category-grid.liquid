@@ -21,7 +21,21 @@
   -%}
 
   <div class="category-blocks-wrapper" style="margin-top: 10px;">
-    <div class="category-blocks-grid category-grid--{{ section.settings.grid_columns_desktop | default: '4' }}-col" style="--cat-card-aspect-ratio: {{ section.settings.grid_card_ratio | default: '4/5' }}; --cat-card-radius: {{ section.settings.grid_card_radius | default: 12 }}px; --cat-img-fit: {{ section.settings.grid_image_fit | default: 'cover' }};">
+    {%- capture grid_styles -%}
+      --cat-card-radius: {{ section.settings.grid_card_radius | default: 12 }}px;
+      --cat-img-fit: {{ section.settings.grid_image_fit | default: 'cover' }};
+      {%- if section.settings.grid_card_height_mode == 'custom' -%}
+        --cat-card-aspect-ratio: auto;
+        --cat-card-height-desktop: {{ section.settings.grid_card_custom_height | default: 420 }}px;
+        --cat-card-height-mobile: {{ section.settings.grid_card_custom_height_mobile | default: 280 }}px;
+      {%- else -%}
+        --cat-card-aspect-ratio: {{ section.settings.grid_card_ratio | default: '2/3' }};
+        --cat-card-height-desktop: auto;
+        --cat-card-height-mobile: auto;
+      {%- endif -%}
+    {%- endcapture -%}
+
+    <div class="category-blocks-grid category-grid--{{ section.settings.grid_columns_desktop | default: '4' }}-col" style="{{ grid_styles | strip_newlines }}">
       {%- if custom_blocks_count > 0 -%}
         {%- for block in section.blocks -%}
           {%- assign col = block.settings.collection -%}
@@ -108,16 +122,47 @@
     },
     {
       "type": "select",
-      "id": "grid_card_ratio",
-      "label": "Card Image Aspect Ratio / Height",
+      "id": "grid_card_height_mode",
+      "label": "Card Height Sizing Mode",
       "options": [
-        { "value": "4/5", "label": "Portrait (4:5) — Reference Design" },
-        { "value": "3/4", "label": "Portrait (3:4) — Medium Height" },
+        { "value": "custom", "label": "Custom Fixed Height (px)" },
+        { "value": "ratio", "label": "Aspect Ratio" }
+      ],
+      "default": "custom"
+    },
+    {
+      "type": "range",
+      "id": "grid_card_custom_height",
+      "label": "Custom Card Height (Desktop)",
+      "min": 240,
+      "max": 750,
+      "step": 10,
+      "unit": "px",
+      "default": 420
+    },
+    {
+      "type": "range",
+      "id": "grid_card_custom_height_mobile",
+      "label": "Custom Card Height (Mobile)",
+      "min": 160,
+      "max": 550,
+      "step": 10,
+      "unit": "px",
+      "default": 280
+    },
+    {
+      "type": "select",
+      "id": "grid_card_ratio",
+      "label": "Card Image Aspect Ratio (when Aspect Ratio mode is selected)",
+      "options": [
         { "value": "2/3", "label": "Portrait (2:3) — Extra Tall" },
+        { "value": "9/16", "label": "Portrait (9:16) — Ultra Tall (Story)" },
+        { "value": "3/4", "label": "Portrait (3:4) — Tall" },
+        { "value": "4/5", "label": "Portrait (4:5) — Reference / Medium" },
         { "value": "1/1", "label": "Square (1:1)" },
         { "value": "4/3", "label": "Landscape (4:3) — Compact" }
       ],
-      "default": "4/5"
+      "default": "2/3"
     },
     {
       "type": "select",

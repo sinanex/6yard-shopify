@@ -377,7 +377,17 @@ if (!customElements.get('product-info')) {
           const updated = quantityFormUpdated.querySelector(selector);
           if (!current || !updated) continue;
           if (selector === '.quantity__input') {
-            const attributes = ['data-cart-quantity', 'data-min', 'data-max', 'step'];
+            const attributes = [
+              'data-cart-quantity',
+              'data-cart-qty',
+              'data-stock-tracked',
+              'data-inventory-qty',
+              'data-available-qty',
+              'data-min',
+              'data-max',
+              'max',
+              'step',
+            ];
             for (let attribute of attributes) {
               const valueUpdated = updated.getAttribute(attribute);
               if (valueUpdated !== null) {
@@ -386,6 +396,8 @@ if (!customElements.get('product-info')) {
                 current.removeAttribute(attribute);
               }
             }
+            const stockError = this.quantityForm.querySelector('.quantity__stock-error');
+            if (stockError) stockError.style.display = 'none';
           } else {
             current.innerHTML = updated.innerHTML;
             if (selector === '.quantity__label') {

@@ -123,7 +123,9 @@
               -%}
 
               <div class="card-badge-top">
-                {%- if sales_tag != blank -%}
+                {%- if card_product.available == false -%}
+                  <span class="badge-sales-tag badge-soldout-tag">{{ 'products.product.sold_out' | t | default: 'SOLD OUT' | upcase }}</span>
+                {%- elsif sales_tag != blank -%}
                   <span class="badge-sales-tag">{{ sales_tag }}</span>
                 {%- elsif card_product.compare_at_price > card_product.price and card_product.available -%}
                   <span class="badge-sales-tag">SALE</span>
@@ -592,23 +594,7 @@
               </div>
             {% endif %}
           {% endif %}
-          <div class="card__badge {{ settings.badge_position }}">
-            {%- if card_product.available == false -%}
-              <span
-                id="Badge-{{ section_id }}-{{ card_product.id }}"
-                class="badge badge--bottom-left color-{{ settings.sold_out_badge_color_scheme }}"
-              >
-                {{- 'products.product.sold_out' | t -}}
-              </span>
-            {%- elsif card_product.compare_at_price > card_product.price and card_product.available -%}
-              <span
-                id="Badge-{{ section_id }}-{{ card_product.id }}"
-                class="badge badge--bottom-left color-{{ settings.sale_badge_color_scheme }}"
-              >
-                {{- 'products.product.on_sale' | t -}}
-              </span>
-            {%- endif -%}
-          </div>
+          {% comment %} Duplicate badge container removed - card-badge-top handles SALE and SOLD OUT {% endcomment %}
         </div>
       </div>
     </div>

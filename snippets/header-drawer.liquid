@@ -40,14 +40,16 @@
         <div class="menu-drawer__navigation-container">
           <nav class="menu-drawer__navigation">
             <ul class="menu-drawer__menu has-submenu list-menu" role="list">
+              {%- assign has_reviews_link = false -%}
               {%- for link in section.settings.menu.links -%}
                 {%- liquid
                   assign link_url = link.url
-                  assign is_catalog_link = false
                   assign link_title_downcase = link.title | downcase | strip
                   if link.handle == 'catalog' or link.url contains '/collections/all' or link_title_downcase == 'catalog'
-                    assign is_catalog_link = true
-                    assign link_url = routes.root_url | append: '#category-section'
+                    assign link_url = routes.collections_url
+                  elsif link.handle == 'reviews' or link.handle == 'review' or link_title_downcase == 'reviews' or link_title_downcase == 'review'
+                    assign link_url = '/pages/reviews'
+                    assign has_reviews_link = true
                   endif
                 -%}
                 <li>
@@ -152,9 +154,6 @@
                       id="HeaderDrawer-{{ link.handle }}"
                       href="{{ link_url }}"
                       class="menu-drawer__menu-item list-menu__item link link--text focus-inset{% if link.current %} menu-drawer__menu-item--active{% endif %}"
-                      {% if is_catalog_link %}
-                        data-target-category="true"
-                      {% endif %}
                       {% if link.current %}
                         aria-current="page"
                       {% endif %}
@@ -164,6 +163,20 @@
                   {%- endif -%}
                 </li>
               {%- endfor -%}
+              {%- unless has_reviews_link -%}
+                <li>
+                  <a
+                    id="HeaderDrawer-reviews"
+                    href="/pages/reviews"
+                    class="menu-drawer__menu-item list-menu__item link link--text focus-inset{% if request.path == '/pages/reviews' %} menu-drawer__menu-item--active{% endif %}"
+                    {% if request.path == '/pages/reviews' %}
+                      aria-current="page"
+                    {% endif %}
+                  >
+                    Reviews
+                  </a>
+                </li>
+              {%- endunless -%}
             </ul>
           </nav>
           <div class="menu-drawer__utility-links">
@@ -182,6 +195,19 @@
                     Log In / My Orders
                   {%- endif -%}
                 </span>
+              </a>
+            </div>
+
+            <!-- Branded Customer Reviews Entry -->
+            <div class="menu-drawer__reviews-entry">
+              <a href="/pages/reviews" class="menu-drawer__reviews-btn link focus-inset">
+                <span class="svg-wrapper" style="color: #f59e0b;">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                  </svg>
+                </span>
+                <span>Customer Reviews</span>
+                <span class="menu-drawer__reviews-badge">100% Genuine</span>
               </a>
             </div>
             {%- if show_country_selector or show_language_selector -%}

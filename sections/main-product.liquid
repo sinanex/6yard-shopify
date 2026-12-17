@@ -229,17 +229,28 @@
                     </details>
                   </div>
                 {%- when 'quantity_selector' -%}
+                  {%- liquid
+                    assign current_var = product.selected_or_first_available_variant
+                    assign cart_qty = cart | item_count_for_variant: current_var.id
+                    assign tracks_inventory = false
+                    assign inventory_qty = 999999
+                    assign available_to_add = 999999
+
+                    if current_var.inventory_management == 'shopify' and current_var.inventory_policy == 'deny'
+                      assign tracks_inventory = true
+                      assign inventory_qty = current_var.inventory_quantity
+                      assign available_to_add = inventory_qty | minus: cart_qty
+                      if available_to_add < 0
+                        assign available_to_add = 0
+                      endif
+                    endif
+                  -%}
                   <div
                     id="Quantity-Form-{{ section.id }}"
                     class="product-form__input product-form__quantity{% if settings.inputs_shadow_vertical_offset != 0 and settings.inputs_shadow_vertical_offset < 0 %} product-form__quantity-top{% endif %}"
                     {{ block.shopify_attributes }}
                   >
                     {% comment %} TODO: enable theme-check once `item_count_for_variant` is accepted as valid filter {% endcomment %}
-                    {% # theme-check-disable %}
-                    {%- assign cart_qty = cart
-                      | item_count_for_variant: product.selected_or_first_available_variant.id
-                    -%}
-                    {% # theme-check-enable %}
                     <span class="visually-hidden" id="quantity-label-{{ section.id }}">
                       {%- if cart_qty > 0 -%}
                         {{- 'products.product.quantity.in_cart_aria_label' | t: quantity: cart_qty -}}
@@ -278,14 +289,21 @@
                           name="quantity"
                           id="Quantity-{{ section.id }}"
                           data-cart-quantity="{{ cart_qty }}"
-                          data-min="{{ product.selected_or_first_available_variant.quantity_rule.min }}"
-                          min="{{ product.selected_or_first_available_variant.quantity_rule.min }}"
-                          {% if product.selected_or_first_available_variant.quantity_rule.max != null %}
-                            data-max="{{ product.selected_or_first_available_variant.quantity_rule.max }}"
-                            max="{{ product.selected_or_first_available_variant.quantity_rule.max }}"
+                          data-cart-qty="{{ cart_qty }}"
+                          data-stock-tracked="{{ tracks_inventory }}"
+                          data-inventory-qty="{{ inventory_qty }}"
+                          data-available-qty="{{ available_to_add }}"
+                          data-min="{{ current_var.quantity_rule.min }}"
+                          min="{{ current_var.quantity_rule.min }}"
+                          {% if tracks_inventory %}
+                            data-max="{{ available_to_add }}"
+                            max="{{ available_to_add }}"
+                          {% elsif current_var.quantity_rule.max != null %}
+                            data-max="{{ current_var.quantity_rule.max }}"
+                            max="{{ current_var.quantity_rule.max }}"
                           {% endif %}
-                          step="{{ product.selected_or_first_available_variant.quantity_rule.increment }}"
-                          value="{{ product.selected_or_first_available_variant.quantity_rule.min }}"
+                          step="{{ current_var.quantity_rule.increment }}"
+                          value="{{ current_var.quantity_rule.min }}"
                           form="{{ product_form_id }}"
                         >
                         <button class="quantity__button" name="plus" type="button">
@@ -297,6 +315,20 @@
                           </span>
                         </button>
                       </quantity-input>
+                      <div
+                        class="quantity__stock-error"
+                        id="Quantity-Stock-Error-{{ section.id }}"
+                        role="alert"
+                        style="display: none;"
+                        aria-live="polite"
+                      >
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                          <circle cx="12" cy="12" r="10"></circle>
+                          <line x1="12" y1="8" x2="12" y2="12"></line>
+                          <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                        </svg>
+                        <span class="stock-error-text"></span>
+                      </div>
                       {%- liquid
                         assign volume_pricing_array = product.selected_or_first_available_variant.quantity_price_breaks | sort: 'quantity' | reverse
                         assign current_qty_for_volume_pricing = cart_qty | plus: product.selected_or_first_available_variant.quantity_rule.min
@@ -492,10 +524,38 @@
                     product_form_id: product_form_id
                   %}
                 {%- when 'delivery_timeline' -%}
-                  <div class="delivery-timeline-box" data-min-processing="{{ block.settings.min_processing }}" data-max-processing="{{ block.settings.max_processing }}" data-min-delivery="{{ block.settings.min_delivery }}" data-max-delivery="{{ block.settings.max_delivery }}" {{ block.shopify_attributes }}>
-                    <p class="dt-header">
-                      Order within <strong class="dt-countdown-time">calculating...</strong> for delivery between <strong class="dt-delivery-range">calculating...</strong>
-                    </p>
+                  {%- liquid
+                    assign min_days = block.settings.min_delivery_days | default: 3
+                    assign max_days = block.settings.max_delivery_days | default: 12
+                    assign dispatch_days = block.settings.dispatch_days | default: 2
+
+                    assign now_sec = 'now' | date: '%s' | plus: 0
+                    assign min_sec = min_days | times: 86400
+                    assign max_sec = max_days | times: 86400
+                    assign dispatch_sec = dispatch_days | times: 86400
+
+                    assign dispatch_date = now_sec | plus: dispatch_sec | date: "%b %d"
+                    assign min_delivery_date = now_sec | plus: min_sec | date: "%a, %d %b"
+                    assign max_delivery_date = now_sec | plus: max_sec | date: "%a, %d %b"
+                    assign min_del_short = now_sec | plus: min_sec | date: "%b %d"
+                    assign max_del_short = now_sec | plus: max_sec | date: "%b %d"
+                  -%}
+                  <div class="delivery-timeline-box" 
+                       data-min-delivery-days="{{ min_days }}" 
+                       data-max-delivery-days="{{ max_days }}" 
+                       data-dispatch-days="{{ dispatch_days }}" 
+                       {{ block.shopify_attributes }}>
+                    <div class="dt-header-wrap">
+                      {%- if block.settings.shipping_note != blank -%}
+                        <div class="dt-header-badge">
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                          <span>{{ block.settings.shipping_note }}</span>
+                        </div>
+                      {%- endif -%}
+                      <p class="dt-header">
+                        Order within <strong class="dt-countdown-time">calculating...</strong> for delivery between <strong class="dt-delivery-range">{{ min_delivery_date }} – {{ max_delivery_date }}</strong>
+                      </p>
+                    </div>
                     <div class="dt-tracker">
                       <div class="dt-line"></div>
                       <div class="dt-node">
@@ -504,22 +564,22 @@
                         </div>
                         <div class="dt-node-dot"></div>
                         <div class="dt-node-date">{{ 'now' | date: "%b %d" }}</div>
-                        <div class="dt-node-label">Purchased</div>
+                        <div class="dt-node-label">Ordered</div>
                       </div>
                       <div class="dt-node">
                         <div class="dt-node-icon">
-                          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>
+                          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>
                         </div>
                         <div class="dt-node-dot"></div>
-                        <div class="dt-node-date dt-date-processing">...</div>
-                        <div class="dt-node-label">Processing</div>
+                        <div class="dt-node-date dt-date-dispatched dt-date-processing">{{ dispatch_date }}</div>
+                        <div class="dt-node-label">Dispatched</div>
                       </div>
                       <div class="dt-node">
                         <div class="dt-node-icon">
                           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
                         </div>
                         <div class="dt-node-dot"></div>
-                        <div class="dt-node-date dt-date-delivered-start">...</div>
+                        <div class="dt-node-date dt-date-delivered dt-date-delivered-start">{{ min_del_short }} - {{ max_del_short }}</div>
                         <div class="dt-node-label">Delivered</div>
                       </div>
                     </div>
@@ -983,44 +1043,35 @@
       "settings": [
         {
           "type": "range",
-          "id": "min_processing",
+          "id": "min_delivery_days",
+          "min": 1,
+          "max": 15,
+          "step": 1,
+          "unit": "d",
+          "label": "Delivery Time From (Min Days)",
+          "default": 3
+        },
+        {
+          "type": "range",
+          "id": "max_delivery_days",
+          "min": 2,
+          "max": 30,
+          "step": 1,
+          "unit": "d",
+          "label": "Delivery Time To (Max Days)",
+          "default": 12
+        },
+        {
+          "type": "range",
+          "id": "dispatch_days",
           "min": 1,
           "max": 7,
           "step": 1,
           "unit": "d",
-          "label": "Min Processing Days",
+          "label": "Estimated Dispatch (Days)",
           "default": 2
         },
-        {
-          "type": "range",
-          "id": "max_processing",
-          "min": 2,
-          "max": 10,
-          "step": 1,
-          "unit": "d",
-          "label": "Max Processing Days",
-          "default": 4
-        },
-        {
-          "type": "range",
-          "id": "min_delivery",
-          "min": 2,
-          "max": 14,
-          "step": 1,
-          "unit": "d",
-          "label": "Min Delivery Days",
-          "default": 5
-        },
-        {
-          "type": "range",
-          "id": "max_delivery",
-          "min": 4,
-          "max": 20,
-          "step": 1,
-          "unit": "d",
-          "label": "Max Delivery Days",
-          "default": 7
-        }
+ 
       ]
     },
     {

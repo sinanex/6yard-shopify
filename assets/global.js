@@ -220,6 +220,7 @@ class QuantityInput extends HTMLElement {
     this.input = this.querySelector('input');
     this.changeEvent = new Event('change', { bubbles: true });
     this.input.addEventListener('change', this.onInputChange.bind(this));
+    this.input.addEventListener('input', this.onInputChange.bind(this));
     this.querySelectorAll('button').forEach((button) =>
       button.addEventListener('click', this.onButtonClick.bind(this))
     );
@@ -239,40 +240,121 @@ class QuantityInput extends HTMLElement {
   }
 
   onInputChange(event) {
+    this.checkStockAvailability();
     this.validateQtyRules();
   }
 
   onButtonClick(event) {
     event.preventDefault();
-    const previousValue = this.input.value;
+    const previousValue = parseInt(this.input.value, 10) || 0;
+    const button = event.target.closest('button');
+    const isPlus = button && button.getAttribute('name') === 'plus';
+    const isMinus = button && button.getAttribute('name') === 'minus';
 
-    if (event.target.name === 'plus') {
+    if (isPlus) {
+      if (this.isStockLimitReached(previousValue)) {
+        this.showStockError(previousValue);
+        return;
+      }
+      this.hideStockError();
+
       if (parseInt(this.input.dataset.min) > parseInt(this.input.step) && this.input.value == 0) {
         this.input.value = this.input.dataset.min;
       } else {
         this.input.stepUp();
       }
-    } else {
+    } else if (isMinus) {
+      this.hideStockError();
       this.input.stepDown();
     }
 
-    if (previousValue !== this.input.value) this.input.dispatchEvent(this.changeEvent);
+    if (previousValue !== parseInt(this.input.value, 10)) this.input.dispatchEvent(this.changeEvent);
 
-    if (this.input.dataset.min === previousValue && event.target.name === 'minus') {
+    if (this.input.dataset.min === previousValue && isMinus) {
       this.input.value = parseInt(this.input.min);
     }
+  }
+
+  isStockLimitReached(currentVal) {
+    const isTracked = this.input.dataset.stockTracked === 'true';
+    if (!isTracked) return false;
+    const availableQty = parseInt(this.input.dataset.availableQty || '999999', 10);
+    return currentVal >= availableQty;
+  }
+
+  checkStockAvailability() {
+    const isTracked = this.input.dataset.stockTracked === 'true';
+    if (!isTracked) {
+      this.hideStockError();
+      return;
+    }
+    const inventoryQty = parseInt(this.input.dataset.inventoryQty || '999999', 10);
+    const cartQty = parseInt(this.input.dataset.cartQty || '0', 10);
+    const availableQty = parseInt(this.input.dataset.availableQty || '999999', 10);
+    let val = parseInt(this.input.value, 10);
+
+    if (isNaN(val) || val < 1) {
+      val = parseInt(this.input.min || '1', 10);
+      this.input.value = val;
+    }
+
+    if (val > availableQty) {
+      this.input.value = Math.max(1, availableQty);
+      this.showStockError(val);
+    } else {
+      this.hideStockError();
+    }
+  }
+
+  showStockError(attemptedVal) {
+    const isTracked = this.input.dataset.stockTracked === 'true';
+    if (!isTracked) return;
+    const inventoryQty = parseInt(this.input.dataset.inventoryQty || '999999', 10);
+    const cartQty = parseInt(this.input.dataset.cartQty || '0', 10);
+    const availableQty = parseInt(this.input.dataset.availableQty || '999999', 10);
+
+    const errorContainer = this.closest('.product-form__input')?.querySelector('.quantity__stock-error') 
+                        || this.parentElement?.querySelector('.quantity__stock-error');
+    if (!errorContainer) return;
+
+    const errorText = errorContainer.querySelector('.stock-error-text');
+    let message = '';
+
+    if (availableQty <= 0) {
+      if (cartQty > 0) {
+        message = `All ${inventoryQty} available items are already in your cart.`;
+      } else {
+        message = `Sorry, this item is currently out of stock.`;
+      }
+    } else if (cartQty > 0) {
+      message = `Only ${inventoryQty} in stock (${cartQty} already in your cart). You can only add ${availableQty} more.`;
+    } else {
+      message = `Only ${inventoryQty} items left in stock. You cannot add more.`;
+    }
+
+    if (errorText) errorText.textContent = message;
+    errorContainer.style.display = 'flex';
+    errorContainer.classList.remove('animate-shake');
+    void errorContainer.offsetWidth;
+    errorContainer.classList.add('animate-shake');
+  }
+
+  hideStockError() {
+    const errorContainer = this.closest('.product-form__input')?.querySelector('.quantity__stock-error') 
+                        || this.parentElement?.querySelector('.quantity__stock-error');
+    if (errorContainer) errorContainer.style.display = 'none';
   }
 
   validateQtyRules() {
     const value = parseInt(this.input.value);
     if (this.input.min) {
       const buttonMinus = this.querySelector(".quantity__button[name='minus']");
-      buttonMinus.classList.toggle('disabled', parseInt(value) <= parseInt(this.input.min));
+      if (buttonMinus) buttonMinus.classList.toggle('disabled', parseInt(value) <= parseInt(this.input.min));
     }
     if (this.input.max) {
       const max = parseInt(this.input.max);
       const buttonPlus = this.querySelector(".quantity__button[name='plus']");
-      buttonPlus.classList.toggle('disabled', value >= max);
+      if (buttonPlus) buttonPlus.classList.toggle('disabled', value >= max);
     }
   }
 }

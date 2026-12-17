@@ -309,6 +309,13 @@
         Track Order
       </a>
 
+      <a href="/pages/reviews" class="reviews-pill small-hide medium-hide" title="Customer Reviews & Chat Proofs">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="#f59e0b">
+          <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+        </svg>
+        Reviews
+      </a>
+
       {% render 'header-search', input_id: 'Search-In-Modal' %}
 
       {%- if shop.customer_accounts_enabled -%}
@@ -519,11 +526,15 @@
   {
     "@context": "http://schema.org",
     "@type": "Organization",
-    "name": {{ shop.name | json }},
+    "name": "6YARD",
+    "description": "Premium online football jersey store serving all of India.",
     {% if settings.logo %}
       "logo": {{ settings.logo | image_url: width: 500 | prepend: "https:" | json }},
+    {% else %}
+      "logo": {{ '6yard-logo.png' | asset_url | prepend: "https:" | json }},
     {% endif %}
     "sameAs": [
+      "https://www.instagram.com/6yard__/",
       {{ settings.social_twitter_link | json }},
       {{ settings.social_facebook_link | json }},
       {{ settings.social_pinterest_link | json }},

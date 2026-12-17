@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-6YARD STORE — Standalone Read-Only Shopify Product Export & Validation Utility
+6YARD FOOTBALL KITS — Standalone Read-Only Shopify Product Export & Validation Utility
 - Reads from public live API (and local models without writing).
 - Does not modify any source files or databases.
 - Exports to Shopify-compatible UTF-8 Product CSV.
@@ -226,7 +226,7 @@ def main():
 
     # Generate Markdown Migration Report
     with open(REPORT_MD, mode="w", encoding="utf-8") as f:
-        f.write("# 6YARD STORE — Product Data Migration & Validation Report\n\n")
+        f.write("# 6YARD FOOTBALL KITS — Product Data Migration & Validation Report\n\n")
         f.write(f"- **Source Dataset**: Live 6YARD Production Catalog (Read-Only API)\n")
         f.write(f"- **Total Unique Products Exported**: {total_products}\n")
         f.write(f"- **Total Variants (Sizes)**: {total_variants}\n")

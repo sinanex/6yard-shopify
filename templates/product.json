@@ -41,10 +41,9 @@
         "delivery_timeline": {
           "type": "delivery_timeline",
           "settings": {
-            "min_processing": 2,
-            "max_processing": 4,
-            "min_delivery": 5,
-            "max_delivery": 7
+            "min_delivery_days": 3,
+            "max_delivery_days": 12,
+            "dispatch_days": 2
           }
         },
         "quantity_selector": {

@@ -1,0 +1,60 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "gallery": {
+      "type": "instagram-reviews-gallery",
+      "blocks": {
+        "proof_1": {
+          "type": "chat_screenshot",
+          "settings": {
+            "customer_name": "@sharath.k • Bayern Away Kit",
+            "caption": "Ordered the Musiala Away kit. Honestly it's pretty good, I like it. Stitching is perfect and fabric is super breathable.",
+            "date": "Oct 2026",
+            "verified_buyer": true
+          }
+        },
+        "proof_2": {
+          "type": "chat_screenshot",
+          "settings": {
+            "customer_name": "@arjun_v • Real Madrid Kit",
+            "caption": "Package arrived in 4 business days via Speed Post. Master quality player version fit!",
+            "date": "Oct 2026",
+            "verified_buyer": true
+          }
+        }
+      },
+      "block_order": [
+        "proof_1",
+        "proof_2"
+      ],
+      "settings": {
+        "badge": "100% GENUINE PROOFS",
+        "heading": "INSTAGRAM REVIEWS & CHAT PROOFS",
+        "subheading": "Real customer chats, unboxings, and feedback received on our official Instagram @6yard__. Tap any screenshot to view full resolution.",
+        "instagram_handle": "@6yard__",
+        "instagram_url": "https://www.instagram.com/6yard__/",
+        "grid_columns_desktop": "3",
+        "grid_columns_mobile": "2",
+        "sizing_mode": "custom",
+        "screenshot_desktop_height": 620,
+        "screenshot_mobile_height": 340,
+        "image_fit": "cover",
+        "card_radius": 12,
+        "padding_top": 36,
+        "padding_bottom": 60
+      }
+    }
+  },
+  "order": [
+    "gallery"
+  ]
+}
+

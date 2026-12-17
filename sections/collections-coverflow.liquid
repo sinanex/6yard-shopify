@@ -1,4 +1,4 @@
-<section class="coverflow-section" id="category-section" data-section-id="{{ section.id }}">
+<section class="coverflow-section" id="category-section" data-section-id="{{ section.id }}" style="padding-top: {{ section.settings.padding_top | default: 30 }}px; padding-bottom: {{ section.settings.padding_bottom | default: 50 }}px;">
   <span id="CollectionsCoverflow-{{ section.id }}" style="display:none;" aria-hidden="true"></span>
   
   {%- if section.settings.heading != blank or section.settings.subheading != blank -%}
@@ -42,7 +42,7 @@
 
   {%- if show_carousel -%}
     <!-- 3D COVERFLOW SLIDER -->
-    <div class="coverflow-container">
+    <div class="coverflow-container" style="--coverflow-height-desktop: {{ section.settings.carousel_desktop_height | default: 520 }}px; --coverflow-height-mobile: {{ section.settings.carousel_mobile_height | default: 380 }}px;">
       <button type="button" class="coverflow-arrow prev-btn" aria-label="Previous Collection">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
           <polyline points="15 18 9 12 15 6"></polyline>
@@ -64,26 +64,30 @@
               {%- assign col_image = block.settings.custom_image | default: col.image | default: col.products.first.featured_media.preview_image | default: col.products.first.featured_image -%}
               {%- assign card_link = block.settings.custom_link | default: col.url -%}
               <div class="coverflow-slide {% if carousel_slide_idx == 0 %}active{% elsif carousel_slide_idx == 1 %}next{% else %}hidden-slide{% endif %}" data-index="{{ carousel_slide_idx }}" {{ block.shopify_attributes }}>
-                {%- if col_image != blank -%}
-                  {{ col_image | image_url: width: 1400 | image_tag:
-                    loading: 'lazy',
-                    class: 'coverflow-slide-img',
-                    widths: '550, 750, 1100, 1400',
-                    alt: block.settings.title | default: col.title | escape
-                  }}
-                {%- else -%}
-                  <div class="coverflow-slide-img col-placeholder"></div>
-                {%- endif -%}
+                <a href="{{ card_link }}" class="coverflow-slide-link" aria-label="{{ block.settings.title | default: col.title | default: 'Collection' | escape }}">
+                  {%- if col_image != blank -%}
+                    {{ col_image | image_url: width: 1400 | image_tag:
+                      loading: 'lazy',
+                      class: 'coverflow-slide-img',
+                      widths: '550, 750, 1100, 1400',
+                      alt: block.settings.title | default: col.title | escape
+                    }}
+                  {%- else -%}
+                    <div class="coverflow-slide-img col-placeholder"></div>
+                  {%- endif -%}
 
-                <div class="coverflow-overlay"></div>
+                  {%- if section.settings.show_carousel_text -%}
+                    <div class="coverflow-overlay"></div>
 
-                <div class="coverflow-content">
-                  <div class="coverflow-badge">{{ col.all_products_count }} PRODUCTS</div>
-                  <h3 class="coverflow-title">{{ block.settings.title | default: col.title }}</h3>
-                  <a href="{{ card_link }}" class="coverflow-btn">
-                    EXPLORE &rarr;
-                  </a>
-                </div>
+                    <div class="coverflow-content">
+                      <div class="coverflow-badge">{{ col.all_products_count }} PRODUCTS</div>
+                      <h3 class="coverflow-title">{{ block.settings.title | default: col.title }}</h3>
+                      <span class="coverflow-btn">
+                        EXPLORE &rarr;
+                      </span>
+                    </div>
+                  {%- endif -%}
+                </a>
               </div>
               {%- assign carousel_slide_idx = carousel_slide_idx | plus: 1 -%}
             {%- endif -%}
@@ -94,26 +98,30 @@
             {%- unless col.handle == 'frontpage' -%}
               {%- assign col_image = col.image | default: col.products.first.featured_media.preview_image | default: col.products.first.featured_image -%}
               <div class="coverflow-slide {% if slide_idx == 0 %}active{% elsif slide_idx == 1 %}next{% else %}hidden-slide{% endif %}" data-index="{{ slide_idx }}">
-                {%- if col_image != blank -%}
-                  {{ col_image | image_url: width: 1400 | image_tag:
-                    loading: 'lazy',
-                    class: 'coverflow-slide-img',
-                    widths: '550, 750, 1100, 1400',
-                    alt: col.title | escape
-                  }}
-                {%- else -%}
-                  <div class="coverflow-slide-img col-placeholder"></div>
-                {%- endif -%}
+                <a href="{{ col.url }}" class="coverflow-slide-link" aria-label="{{ col.title | escape }}">
+                  {%- if col_image != blank -%}
+                    {{ col_image | image_url: width: 1400 | image_tag:
+                      loading: 'lazy',
+                      class: 'coverflow-slide-img',
+                      widths: '550, 750, 1100, 1400',
+                      alt: col.title | escape
+                    }}
+                  {%- else -%}
+                    <div class="coverflow-slide-img col-placeholder"></div>
+                  {%- endif -%}
 
-                <div class="coverflow-overlay"></div>
+                  {%- if section.settings.show_carousel_text -%}
+                    <div class="coverflow-overlay"></div>
 
-                <div class="coverflow-content">
-                  <div class="coverflow-badge">{{ col.all_products_count }} PRODUCTS</div>
-                  <h3 class="coverflow-title">{{ col.title }}</h3>
-                  <a href="{{ col.url }}" class="coverflow-btn">
-                    EXPLORE &rarr;
-                  </a>
-                </div>
+                    <div class="coverflow-content">
+                      <div class="coverflow-badge">{{ col.all_products_count }} PRODUCTS</div>
+                      <h3 class="coverflow-title">{{ col.title }}</h3>
+                      <span class="coverflow-btn">
+                        EXPLORE &rarr;
+                      </span>
+                    </div>
+                  {%- endif -%}
+                </a>
               </div>
               {%- assign slide_idx = slide_idx | plus: 1 -%}
             {%- endunless -%}
@@ -135,7 +143,21 @@
         </div>
       {%- endif -%}
 
-      <div class="category-blocks-grid category-grid--{{ section.settings.grid_columns_desktop | default: '4' }}-col" style="--cat-card-aspect-ratio: {{ section.settings.grid_card_ratio | default: '4/5' }}; --cat-card-radius: {{ section.settings.grid_card_radius | default: 12 }}px; --cat-img-fit: {{ section.settings.grid_image_fit | default: 'cover' }};">
+      {%- capture grid_styles -%}
+        --cat-card-radius: {{ section.settings.grid_card_radius | default: 12 }}px;
+        --cat-img-fit: {{ section.settings.grid_image_fit | default: 'cover' }};
+        {%- if section.settings.grid_card_height_mode == 'custom' -%}
+          --cat-card-aspect-ratio: auto;
+          --cat-card-height-desktop: {{ section.settings.grid_card_custom_height | default: 420 }}px;
+          --cat-card-height-mobile: {{ section.settings.grid_card_custom_height_mobile | default: 280 }}px;
+        {%- else -%}
+          --cat-card-aspect-ratio: {{ section.settings.grid_card_ratio | default: '2/3' }};
+          --cat-card-height-desktop: auto;
+          --cat-card-height-mobile: auto;
+        {%- endif -%}
+      {%- endcapture -%}
+
+      <div class="category-blocks-grid category-grid--{{ section.settings.grid_columns_desktop | default: '4' }}-col" style="{{ grid_styles | strip_newlines }}">
         {%- if custom_blocks_count > 0 -%}
           {%- assign grid_rendered_count = 0 -%}
           {%- assign grid_limit = section.settings.grid_items_limit | default: 12 -%}
@@ -233,6 +255,36 @@
       "default": true
     },
     {
+      "type": "checkbox",
+      "id": "show_carousel_text",
+      "label": "Show Text Overlay on Cards",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "Carousel Height & Dimensions"
+    },
+    {
+      "type": "range",
+      "id": "carousel_desktop_height",
+      "label": "Carousel Card Height (Desktop)",
+      "min": 320,
+      "max": 800,
+      "step": 10,
+      "unit": "px",
+      "default": 520
+    },
+    {
+      "type": "range",
+      "id": "carousel_mobile_height",
+      "label": "Carousel Card Height (Mobile)",
+      "min": 240,
+      "max": 600,
+      "step": 10,
+      "unit": "px",
+      "default": 380
+    },
+    {
       "type": "header",
       "content": "Category Blocks Grid Settings"
     },
@@ -259,16 +311,47 @@
     },
     {
       "type": "select",
-      "id": "grid_card_ratio",
-      "label": "Card Image Aspect Ratio / Height",
+      "id": "grid_card_height_mode",
+      "label": "Card Height Sizing Mode",
       "options": [
-        { "value": "4/5", "label": "Portrait (4:5) — Reference Design" },
-        { "value": "3/4", "label": "Portrait (3:4) — Medium Height" },
+        { "value": "custom", "label": "Custom Fixed Height (px)" },
+        { "value": "ratio", "label": "Aspect Ratio" }
+      ],
+      "default": "custom"
+    },
+    {
+      "type": "range",
+      "id": "grid_card_custom_height",
+      "label": "Custom Card Height (Desktop)",
+      "min": 240,
+      "max": 750,
+      "step": 10,
+      "unit": "px",
+      "default": 420
+    },
+    {
+      "type": "range",
+      "id": "grid_card_custom_height_mobile",
+      "label": "Custom Card Height (Mobile)",
+      "min": 160,
+      "max": 550,
+      "step": 10,
+      "unit": "px",
+      "default": 280
+    },
+    {
+      "type": "select",
+      "id": "grid_card_ratio",
+      "label": "Card Image Aspect Ratio",
+      "options": [
         { "value": "2/3", "label": "Portrait (2:3) — Extra Tall" },
+        { "value": "9/16", "label": "Portrait (9:16) — Ultra Tall" },
+        { "value": "3/4", "label": "Portrait (3:4) — Tall" },
+        { "value": "4/5", "label": "Portrait (4:5) — Medium" },
         { "value": "1/1", "label": "Square (1:1)" },
         { "value": "4/3", "label": "Landscape (4:3) — Compact" }
       ],
-      "default": "4/5"
+      "default": "2/3"
     },
     {
       "type": "select",
@@ -298,6 +381,30 @@
       "max": 24,
       "step": 2,
       "default": 12
+    },
+    {
+      "type": "header",
+      "content": "Section Overall Spacing / Height"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Section Top Spacing (Padding)",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Section Bottom Spacing (Padding)",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 48
     }
   ],
   "blocks": [

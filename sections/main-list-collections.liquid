@@ -1,145 +1,245 @@
 {{ 'component-card.css' | asset_url | stylesheet_tag }}
 {{ 'section-collection-list.css' | asset_url | stylesheet_tag }}
 
-<script>
-  if (window.location.pathname.replace(/\/+$/, '') === '{{ routes.collections_url }}') {
-    window.location.replace('{{ routes.root_url }}#category-section');
-  }
-</script>
+<section class="category-grid-section page-width-wrapper" id="MainListCollections-{{ section.id }}" data-section-id="{{ section.id }}" style="padding-top: {{ section.settings.padding_top | default: 32 }}px; padding-bottom: {{ section.settings.padding_bottom | default: 56 }}px;">
+  <div class="coverflow-heading-wrap" style="text-align: center; margin-bottom: 28px;">
+    {%- if section.settings.title != blank -%}
+      <h1 class="coverflow-heading" style="margin-bottom: 8px;">
+        {{ section.settings.title }}
+      </h1>
+      <div class="coverflow-underline" style="margin: 0 auto 12px;"></div>
+    {%- endif -%}
+    {%- if section.settings.subheading != blank -%}
+      <p class="coverflow-subheading" style="margin: 0 auto; max-width: 600px;">
+        {{ section.settings.subheading }}
+      </p>
+    {%- endif -%}
+  </div>
 
-<div class="page-width">
-  <h1 class="title title--primary inline-richtext{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--fade-in{% endif %}">
-    {{ section.settings.title }}
-  </h1>
   {%- liquid
-    case section.settings.sort
-      when 'products_high', 'products_low'
-        assign collections = collections | sort: 'all_products_count'
-      when 'date', 'date_reversed'
-        assign collections = collections | sort: 'published_at'
-    endcase
-
-    if section.settings.sort == 'products_high' or section.settings.sort == 'date_reversed' or section.settings.sort == 'alphabetical_reversed'
-      assign collections = collections | reverse
-    endif
-
-    assign moduloResult = 28 | modulo: section.settings.columns_desktop
-    assign paginate_by = 30
-    if moduloResult == 0
-      assign paginate_by = 28
-    endif
+    assign custom_blocks_count = 0
+    for block in section.blocks
+      if block.settings.collection != blank
+        assign custom_blocks_count = custom_blocks_count | plus: 1
+      endif
+    endfor
   -%}
-  {%- paginate collections by paginate_by -%}
-    <ul
-      class="collection-list grid grid--{{ section.settings.columns_desktop }}-col-desktop grid--{{ section.settings.columns_mobile }}-col-tablet-down"
-      role="list"
-    >
-      {%- for collection in collections -%}
-        <li
-          class="collection-list__item grid__item{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
-          {% if settings.animations_reveal_on_scroll %}
-            data-cascade
-            style="--animation-order: {{ forloop.index }};"
-          {% endif %}
-        >
-          {% render 'card-collection',
-            card_collection: collection,
-            media_aspect_ratio: section.settings.image_ratio,
-            columns: 3
-          %}
-        </li>
-      {%- endfor -%}
-    </ul>
-    {% render 'pagination', paginate: paginate %}
-  {%- endpaginate -%}
-</div>
+
+  <div class="category-blocks-wrapper" style="margin-top: 10px;">
+    {%- capture grid_styles -%}
+      --cat-card-radius: {{ section.settings.grid_card_radius | default: 0 }}px;
+      --cat-img-fit: {{ section.settings.grid_image_fit | default: 'cover' }};
+      {%- if section.settings.grid_card_height_mode == 'custom' -%}
+        --cat-card-aspect-ratio: auto;
+        --cat-card-height-desktop: {{ section.settings.grid_card_custom_height | default: 750 }}px;
+        --cat-card-height-mobile: {{ section.settings.grid_card_custom_height_mobile | default: 300 }}px;
+      {%- else -%}
+        --cat-card-aspect-ratio: {{ section.settings.grid_card_ratio | default: '2/3' }};
+        --cat-card-height-desktop: auto;
+        --cat-card-height-mobile: auto;
+      {%- endif -%}
+    {%- endcapture -%}
+
+    <div class="category-blocks-grid category-grid--{{ section.settings.grid_columns_desktop | default: '4' }}-col" style="{{ grid_styles | strip_newlines }}">
+      {%- if custom_blocks_count > 0 -%}
+        {%- for block in section.blocks -%}
+          {%- assign col = block.settings.collection -%}
+          {%- if col != blank -%}
+            {%- assign card_image = block.settings.grid_image | default: block.settings.custom_image | default: col.image | default: col.products.first.featured_media.preview_image | default: col.products.first.featured_image -%}
+            {%- assign card_title = block.settings.title | default: col.title -%}
+            {%- assign card_link = block.settings.custom_link | default: col.url -%}
+
+            <a href="{{ card_link }}" class="category-block-card" {{ block.shopify_attributes }}>
+              <div class="category-block-media">
+                {%- if card_image != blank -%}
+                  {{ card_image | image_url: width: 800 | image_tag:
+                    loading: 'lazy',
+                    class: 'category-block-img',
+                    widths: '320, 480, 640, 800',
+                    alt: card_title | escape
+                  }}
+                {%- else -%}
+                  <div class="col-placeholder"></div>
+                {%- endif -%}
+              </div>
+              <div class="category-block-info">
+                <h3 class="category-block-title">{{ card_title }}</h3>
+              </div>
+            </a>
+          {%- endif -%}
+        {%- endfor -%}
+      {%- else -%}
+        {%- for col in collections -%}
+          {%- unless col.handle == 'frontpage' -%}
+            {%- assign card_image = col.image | default: col.products.first.featured_media.preview_image | default: col.products.first.featured_image -%}
+            <a href="{{ col.url }}" class="category-block-card">
+              <div class="category-block-media">
+                {%- if card_image != blank -%}
+                  {{ card_image | image_url: width: 800 | image_tag:
+                    loading: 'lazy',
+                    class: 'category-block-img',
+                    widths: '320, 480, 640, 800',
+                    alt: col.title | escape
+                  }}
+                {%- else -%}
+                  <div class="col-placeholder"></div>
+                {%- endif -%}
+              </div>
+              <div class="category-block-info">
+                <h3 class="category-block-title">{{ col.title }}</h3>
+              </div>
+            </a>
+          {%- endunless -%}
+        {%- endfor -%}
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
 {% schema %}
 {
-  "name": "t:sections.main-list-collections.name",
+  "name": "Collections List Grid",
   "class": "section",
   "settings": [
     {
-      "type": "inline_richtext",
+      "type": "text",
       "id": "title",
-      "label": "t:sections.main-list-collections.settings.title.label",
-      "default": "t:sections.main-list-collections.settings.title.default"
+      "label": "Heading",
+      "default": "ALL COLLECTIONS"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": "Explore official kits by category, club and national teams"
     },
     {
       "type": "select",
-      "id": "sort",
+      "id": "grid_columns_desktop",
+      "label": "Grid Columns (Desktop)",
       "options": [
-        {
-          "value": "alphabetical",
-          "label": "t:sections.main-list-collections.settings.sort.options__1.label"
-        },
-        {
-          "value": "alphabetical_reversed",
-          "label": "t:sections.main-list-collections.settings.sort.options__2.label"
-        },
-        {
-          "value": "date_reversed",
-          "label": "t:sections.main-list-collections.settings.sort.options__3.label"
-        },
-        {
-          "value": "date",
-          "label": "t:sections.main-list-collections.settings.sort.options__4.label"
-        },
-        {
-          "value": "products_high",
-          "label": "t:sections.main-list-collections.settings.sort.options__5.label"
-        },
-        {
-          "value": "products_low",
-          "label": "t:sections.main-list-collections.settings.sort.options__6.label"
-        }
+        { "value": "2", "label": "2 Columns" },
+        { "value": "3", "label": "3 Columns" },
+        { "value": "4", "label": "4 Columns" }
       ],
-      "default": "alphabetical",
-      "label": "t:sections.main-list-collections.settings.sort.label"
+      "default": "4"
     },
     {
       "type": "select",
-      "id": "image_ratio",
+      "id": "grid_card_height_mode",
+      "label": "Card Height Sizing Mode",
       "options": [
-        {
-          "value": "adapt",
-          "label": "t:sections.main-list-collections.settings.image_ratio.options__1.label"
-        },
-        {
-          "value": "portrait",
-          "label": "t:sections.main-list-collections.settings.image_ratio.options__2.label"
-        },
-        {
-          "value": "square",
-          "label": "t:sections.main-list-collections.settings.image_ratio.options__3.label"
-        }
+        { "value": "custom", "label": "Custom Fixed Height (px)" },
+        { "value": "ratio", "label": "Aspect Ratio" }
       ],
-      "default": "adapt",
-      "label": "t:sections.main-list-collections.settings.image_ratio.label"
+      "default": "custom"
     },
     {
       "type": "range",
-      "id": "columns_desktop",
-      "min": 1,
-      "max": 6,
-      "step": 1,
-      "default": 3,
-      "label": "t:sections.main-list-collections.settings.columns_desktop.label"
+      "id": "grid_card_custom_height",
+      "label": "Custom Card Height (Desktop)",
+      "min": 240,
+      "max": 750,
+      "step": 10,
+      "unit": "px",
+      "default": 750
+    },
+    {
+      "type": "range",
+      "id": "grid_card_custom_height_mobile",
+      "label": "Custom Card Height (Mobile)",
+      "min": 160,
+      "max": 550,
+      "step": 10,
+      "unit": "px",
+      "default": 300
     },
     {
       "type": "select",
-      "id": "columns_mobile",
+      "id": "grid_card_ratio",
+      "label": "Card Image Aspect Ratio",
       "options": [
+        { "value": "2/3", "label": "Portrait (2:3) — Extra Tall" },
+        { "value": "9/16", "label": "Portrait (9:16) — Ultra Tall" },
+        { "value": "3/4", "label": "Portrait (3:4) — Tall" },
+        { "value": "4/5", "label": "Portrait (4:5) — Medium" },
+        { "value": "1/1", "label": "Square (1:1)" },
+        { "value": "4/3", "label": "Landscape (4:3) — Compact" }
+      ],
+      "default": "2/3"
+    },
+    {
+      "type": "select",
+      "id": "grid_image_fit",
+      "label": "Image Fit Style",
+      "options": [
+        { "value": "cover", "label": "Cover (Fills entire card cleanly)" },
+        { "value": "contain", "label": "Contain (Fits full image without cropping)" }
+      ],
+      "default": "cover"
+    },
+    {
+      "type": "range",
+      "id": "grid_card_radius",
+      "label": "Card Corner Roundness",
+      "min": 0,
+      "max": 30,
+      "step": 2,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top Spacing (Padding)",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom Spacing (Padding)",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 56
+    }
+  ],
+  "blocks": [
+    {
+      "type": "collection_item",
+      "name": "Collection Item",
+      "settings": [
         {
-          "value": "1",
-          "label": "t:sections.main-list-collections.settings.columns_mobile.options__1.label"
+          "type": "collection",
+          "id": "collection",
+          "label": "Select Shopify Collection"
         },
         {
-          "value": "2",
-          "label": "t:sections.main-list-collections.settings.columns_mobile.options__2.label"
+          "type": "text",
+          "id": "title",
+          "label": "Custom Title Override (optional)"
+        },
+        {
+          "type": "image_picker",
+          "id": "custom_image",
+          "label": "Custom Image (optional)"
+        },
+        {
+          "type": "image_picker",
+          "id": "grid_image",
+          "label": "Custom Grid Block Image (optional portrait crop)"
+        },
+        {
+          "type": "url",
+          "id": "custom_link",
+          "label": "Custom Link (optional)"
         }
-      ],
-      "default": "2",
-      "label": "t:sections.main-list-collections.settings.columns_mobile.label"
+      ]
     }
   ]
 }
